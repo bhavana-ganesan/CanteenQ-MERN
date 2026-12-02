@@ -1,4 +1,3 @@
-
 import React, { createContext, useReducer } from "react";
 import { cartReducer, initialState } from "./CartReducer";
 
@@ -11,6 +10,14 @@ export const CartProvider = ({ children }) => {
     dispatch({ type: "ADD", payload: food });
   };
 
+  const increaseQuantity = (id) => {
+    dispatch({ type: "INCREASE", payload: id });
+  };
+
+  const decreaseQuantity = (id) => {
+    dispatch({ type: "DECREASE", payload: id });
+  };
+
   const removeFromCart = (id) => {
     dispatch({ type: "REMOVE", payload: id });
   };
@@ -21,7 +28,14 @@ export const CartProvider = ({ children }) => {
 
   return (
     <CartContext.Provider
-      value={{ cart, addToCart, removeFromCart, clearCart }}
+      value={{
+        cart,
+        addToCart,
+        increaseQuantity,
+        decreaseQuantity,
+        removeFromCart,
+        clearCart,
+      }}
     >
       {children}
     </CartContext.Provider>

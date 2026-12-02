@@ -1,12 +1,18 @@
-
 import React, { useContext, useState } from "react";
 import { CartContext } from "../context/CartContext";
 import { OrderContext } from "../context/OrderContext";
+import { useNavigate } from "react-router-dom";
 
 function Cart() {
-  const { cart, removeFromCart, clearCart } =
-    useContext(CartContext);
+  const {
+    cart,
+    increaseQuantity,
+    decreaseQuantity,
+    removeFromCart,
+    clearCart,
+  } = useContext(CartContext);
 
+  const navigate = useNavigate();
   const { placeOrder } = useContext(OrderContext);
 
   const [message, setMessage] = useState("");
@@ -15,7 +21,7 @@ function Cart() {
     Math.round(item.caloriesPerServing / 10);
 
   const total = cart.reduce(
-    (sum, item) => sum + getPrice(item),
+    (sum, item) => sum + getPrice(item) * item.quantity,
     0
   );
 
@@ -27,7 +33,7 @@ function Cart() {
 
     placeOrder(cart);
     clearCart();
-    setMessage("Your order has been placed successfully!");
+    navigate("/orders");
   };
 
   return (
@@ -40,9 +46,9 @@ function Cart() {
         <p>Your cart is empty!</p>
       ) : (
         <>
-          {cart.map((item, index) => (
+          {cart.map((item) => (
             <div
-              key={index}
+              key={item.id}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -66,12 +72,32 @@ function Cart() {
 
               <div>
                 <h3>{item.name}</h3>
-                <p>₹{getPrice(item)}</p>
+                <p>₹{getPrice(item)} each</p>
               </div>
 
-              <button
-                onClick={() => removeFromCart(item.id)}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                }}
               >
+                <button onClick={() => decreaseQuantity(item.id)}>
+                  −
+                </button>
+
+                <strong>{item.quantity}</strong>
+
+                <button onClick={() => increaseQuantity(item.id)}>
+                  +
+                </button>
+              </div>
+
+              <strong>
+                ₹{getPrice(item) * item.quantity}
+              </strong>
+
+              <button onClick={() => removeFromCart(item.id)}>
                 Remove
               </button>
             </div>
